@@ -7,7 +7,9 @@ using StableRNGs
 using Aqua: Aqua
 using JET: JET
 
-CondaPkg.add_pip("noise")
+if get(ENV, "JULIA_CONDAPKG_BACKEND", "") != "Null"
+    CondaPkg.add_pip("noise")
+end
 
 const pynoise = pyimport("noise")
 
@@ -20,7 +22,7 @@ end
 
 @testset "JET" begin
     if VERSION ≥ v"1.10"
-        JET.test_package(SegRCDB; target_defined_modules=true)
+        JET.test_package(SegRCDB; target_modules=(SegRCDB,))
     end
 end
 

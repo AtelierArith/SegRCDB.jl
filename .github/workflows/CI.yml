@@ -29,12 +29,21 @@ jobs:
       actions: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Build the Python reference for separate Float32 multiply and add
+        run: |
+          CFLAGS="-O3 -fgnu89-inline -ffp-contract=off" python -m pip install --no-binary=noise noise==1.2.2
+          python -c 'import noise; assert noise.pnoise1(0.0) == 0.0'
+          echo "JULIA_PYTHONCALL_EXE=$(command -v python)" >> "$GITHUB_ENV"
+          echo "JULIA_CONDAPKG_BACKEND=Null" >> "$GITHUB_ENV"
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
   docs:
@@ -44,8 +53,8 @@ jobs:
       contents: write
       statuses: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: 'lts'
       - name: Configure doc environment
